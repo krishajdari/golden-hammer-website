@@ -182,11 +182,19 @@ document.addEventListener('pointerdown', e => {
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
 
-/* ---------- contact form: opens the visitor's email app with the message filled in ---------- */
-$('#form').addEventListener('submit', e => {
-  e.preventDefault(); const f = new FormData(e.target), body = `Name: ${f.get('name')}\nEmail: ${f.get('email')}\nPhone: ${f.get('phone') || '-'}\n\n${f.get('message')}`;
-  location.href = 'mailto:goldenhammerltd.uk@gmail.com?subject=' + encodeURIComponent('Website enquiry from ' + f.get('name')) + '&body=' + encodeURIComponent(body);
-  $('#sent').textContent = 'Your email app should open with the message ready to send. If it doesn’t, email goldenhammerltd.uk@gmail.com.';
+/* ---------- contact form: sends the message straight to the inbox through web3forms.com ---------- */
+const FORM_KEY = 'c851e30e-2195-41e4-904a-700844dc8de3'; // public code tied to the inbox that receives the messages, not a password
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault(); const form = e.target, note = $('#sent'), b = form.querySelector('.btn'), f = new FormData(form); if (b.disabled) return;
+  const say = (t, bad) => { note.textContent = t; note.classList.toggle('bad', !!bad); };
+  const data = { access_key: FORM_KEY, subject: 'Website enquiry from ' + f.get('name'), from_name: 'Golden Hammer website', name: f.get('name'), email: f.get('email'), replyto: f.get('email'), phone: f.get('phone') || '-', message: f.get('message'), botcheck: !!f.get('botcheck') };
+  const stop = new AbortController(), late = setTimeout(() => stop.abort(), 20000), words = b.textContent; b.disabled = true; b.textContent = 'Sending…'; say('');
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: stop.signal });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.success) throw new Error(j.message || r.status);
+    form.reset(); say('Thank you, your message has been sent. We’ll get back to you soon.');
+  } catch (err) { console.warn(err); say('Sorry, your message didn’t go through. Please try again, email goldenhammerltd.uk@gmail.com or call 07830 264102.', true); }
+  clearTimeout(late); b.disabled = false; b.textContent = words;
 });
 
 /* keeps a half-written message if the preview page reloads */
