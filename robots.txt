@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.goldenhammerconstruction.co.uk/sitemap.xml
