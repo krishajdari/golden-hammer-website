@@ -128,7 +128,7 @@ if (!calm) {
     if (!on) e.classList.toggle('up', b.top + b.height / 2 < innerHeight / 2);
     e.classList.toggle('in', on);
   }), { rootMargin: '-9% 0px -9% 0px' });
-  add('#about h2,#about p', .09); add('.pic'); add('.cert .say>*', .09); add('#stats .three>div', .14); add('.head>*', .1); add('#svc article', .12); add('#strip');
+  add('#about h2,#about p', .09); add('.pic'); add('.cert .say>*', .09); add('#stats .three>div'); add('.head>*', .1); add('#svc article', .12); add('#strip');
   add('.stick'); add('#qa .q', .06); add('#contact .two>div>*', .1); add('#form>label,#form>input,#form>textarea', .04);
   // the three big numbers count up from 1 each time they come into view
   document.querySelectorAll('#stats b').forEach((b, n) => {
@@ -136,9 +136,9 @@ if (!calm) {
     const show = v => { b.textContent = v.toLocaleString('en-GB') + tail; }; show(1);
     new IntersectionObserver(l => {
       const me = ++run; if (!l[l.length - 1].isIntersecting) { show(1); return; }
-      const t0 = performance.now() + 350 + n * 200, tick = t => { if (me !== run) return; const k = Math.min(1, Math.max(0, (t - t0) / 2600)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2; show(Math.round(1 + (end - 1) * e)); if (k < 1) requestAnimationFrame(tick); };
+      const t0 = performance.now() + n * 70, tick = t => { if (me !== run) return; const k = Math.min(1, Math.max(0, (t - t0) / 1300)), e = 1 - Math.pow(1 - k, 3); show(Math.round(1 + (end - 1) * e)); if (k < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
-    }, { rootMargin: '0px 0px -8% 0px' }).observe(b);
+    }, { rootMargin: '0px 0px -4% 0px' }).observe(b);
   });
 }
 /* ---------- buttons go down when pressed, long enough to see even on a quick tap ---------- */

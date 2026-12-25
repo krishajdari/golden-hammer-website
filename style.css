@@ -64,7 +64,7 @@ header .btn{min-height:44px}
 #about img{width:100%;height:auto;aspect-ratio:1/1.05;object-fit:cover}
 #stats{background:var(--stat);color:var(--statink);padding-block:clamp(44px,5vw,76px)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
-#stats b{display:block;font:300 clamp(54px,6.8vw,100px)/1 var(--sans);letter-spacing:-.035em;margin-bottom:14px;font-variant-numeric:lining-nums tabular-nums}#stats p{margin:6px 0 0}
+#stats b{display:block;font:300 clamp(54px,6.8vw,100px)/1 var(--sans);letter-spacing:-.035em;margin-bottom:14px;font-variant-numeric:lining-nums tabular-nums}#stats p{margin:6px 0 0}#stats .fx.in{transition-duration:.35s}
 #services{background:var(--svc)}.head{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:44px}.head p{margin:0;color:var(--soft);max-width:34ch}
 #svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-width:1px 0 0 1px}
 #svc article{border:1px solid var(--line);border-width:0 1px 1px 0;display:flex;flex-direction:column}
