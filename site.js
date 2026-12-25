@@ -78,11 +78,44 @@ STAGES.forEach((s, i) => {
 });
 function toStage(i) { scrollTo({ top: build.offsetTop + toK(i) * (build.offsetHeight - innerHeight), behavior: calm ? 'auto' : 'smooth' }); }
 const how = $('#how'), phases = PHASES.map(([t, i]) => { const li = el('li'), b = el('button', '', t); b.type = 'button'; b.onclick = () => toStage(i); li.append(b); $('#how ol').append(li); return li; });
-const drawAt = u => { const t = Math.min(1, Math.max(0, (u - .1) / 1.9)); house.set(Math.max(0, u - TALK), t * t * (3 - 2 * t)); }; // the plan turns once across steps 1 and 2, then rests
+const drawAt = u => { if (house.at) { house.at(u); return; } const t = Math.min(1, Math.max(0, (u - .1) / 1.9)); house.set(Math.max(0, u - TALK), t * t * (3 - 2 * t)); }; // the plan turns once across steps 1 and 2, then rests
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, capEls = [...caps.children], btns = [...dots.querySelectorAll('button')], bar = $('#bar i');
-let vel = 0, tick = 0, last = 0, slow = 0, busy = 0, house = null, shown = -1, now = toP(prog()), dirty = true, t0 = 0;
-try { house = window.House && House.create($('#house'), { debug: /[?&]debug/.test(location.search) }); } catch (e) { console.error(e); }
-if (!house) { $('#nogl').hidden = false; }
+let vel = 0, tick = 0, last = 0, slow = 0, busy = 0, held = false, house = null, shown = -1, now = toP(prog()), dirty = true, t0 = 0;
+/* Which version of the animation this device gets.
+   Live 3D: only computers that look strong, and only if a quick timing on the spot says they keep up.
+   Recorded pictures (lite.js): phones, tablets, weak computers, and any computer that turns out to be slow.
+   Add ?lite or ?3d to the address to try either one. */
+const MEMO = 'gh-lite', remember = () => { try { localStorage.setItem(MEMO, '1'); } catch (e) {} };
+function weak() {
+  if (/[?&]3d\b/.test(location.search)) return ''; if (/[?&]lite\b/.test(location.search)) return 'asked';
+  if (matchMedia('(pointer:coarse)').matches || innerWidth < 700) return 'phone or tablet';
+  try { if (localStorage.getItem(MEMO)) return 'was slow last time'; } catch (e) {}
+  if ((navigator.deviceMemory || 8) < 8 || (navigator.hardwareConcurrency || 8) <= 4) return 'small computer';
+  if ((navigator.connection || {}).saveData) return 'data saver';
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return 'no 3D';
+    const x = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+    if (/swiftshader|llvmpipe|software|basic render|Intel.{0,24}(HD|UHD|GMA)|Mali|Adreno|PowerVR/i.test(name)) return 'small graphics chip';
+  } catch (e) { return 'no 3D'; }
+  return '';
+}
+const script = src => new Promise((r, j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = () => j(new Error(src)); document.head.append(s); });
+const use = h => { house = h; t0 = 0; dirty = true; busy = slow = 0; held = false; window.__gh.house = h; ui(); };
+const plain = () => { house = null; const o = $('#house'), c = o.cloneNode(false); o.replaceWith(c); c.style.cssText = 'background:url(images/share.jpg) 60% 50%/cover'; ui(); }; // nothing works: a still picture of the finished house
+let swapping = false;
+async function light(why) {
+  if (swapping || (house && house.lite)) return; swapping = true; window.__gh.why = why;
+  const old = house, was = $('#house'), c = was.cloneNode(false); c.removeAttribute('width'); c.removeAttribute('height'); if (old) { c.style.opacity = 0; was.before(c); } else was.replaceWith(c);
+  const l = Lite.create(c); l.onframe = () => { dirty = true; }; l.draw = old ? 1 : 0; const u = now; l.at(u);
+  try { await l.ready; if (old) { l.at(now); was.remove(); c.style.opacity = ''; if (old.dispose) old.dispose(); } use(l); } catch (e) { console.warn(e); if (old) c.remove(); else plain(); }
+  swapping = false;
+}
+async function full() {
+  await Promise.all([script('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'), script('logo.js')]); await script('house.js?v=2');
+  const h = House.create($('#house'), { debug: /[?&]debug/.test(location.search) }); $('#house').addEventListener('webglcontextlost', () => { if (house === h) light('3D stopped'); });
+  await h.ready; let ms = h.measure(); if (ms > 17) { h.lighter(); ms = h.measure(); } window.__gh.ms = ms; use(h);
+  if (ms > 17 && !/[?&]3d\b/.test(location.search)) { remember(); light('slow: ' + Math.round(ms) + ' ms a picture'); }
+}
 function ui() {
   const p = house ? now : toP(prog()), i = Math.min(LAST, Math.max(0, Math.floor(p + .5)));
   bar.style.transform = `scaleX(${p / LAST})`; $('#hint').style.opacity = p < .15 ? 1 : 0; $('header').classList.toggle('solid', build.getBoundingClientRect().bottom < 90);
@@ -97,15 +130,16 @@ function frame(t) {
     if (calm) now = goal; else { const w = 7.5, x = Math.exp(-w * dt), c = now - goal, j = (vel + w * c) * dt; now = goal + (c + j) * x; vel = (vel - w * j) * x; }
     dirty = true; ui();
   }
-  if (!dirty || build.getBoundingClientRect().bottom < 0) return;
+  if (!dirty || build.getBoundingClientRect().bottom < 0) { held = false; return; }
   drawAt(now); house.render(); dirty = false;
-  // on slower computers, draw at a lower resolution so scrolling stays smooth
-  const gap = t - last; last = t; if (gap < 200 && house.draw >= 1) { busy++; if (gap > 26) slow++; if (busy >= 40) { if (slow > 26) house.lighter(); busy = slow = 0; } }
+  // still watching while people scroll: if pictures keep coming late, move to the recorded version for good
+  const gap = t - last; last = t; if (held && !house.lite && gap < 3000 && house.draw >= 1) { busy++; if (gap > 26) slow++; if (busy >= 30) { if (slow > 15 && !/[?&]3d\b/.test(location.search)) { remember(); light('slow while scrolling'); } busy = slow = 0; } } held = true;
 }
 addEventListener('scroll', ui, { passive: true });
 let rw = innerWidth, rh = innerHeight;
 addEventListener('resize', () => { ui(); if (!house || (innerWidth === rw && Math.abs(innerHeight - rh) < 130 && innerWidth < 820)) return; rw = innerWidth; rh = innerHeight; house.resize(); dirty = true; });
-if (house) house.ready.then(() => { dirty = true; }); ui(); requestAnimationFrame(frame); window.__gh = { house, jump: p => { now = p; if (house) { house.draw = 1; house.set(p, 0); house.render(); } } };
+window.__gh = { house, jump: p => { now = p; if (house) { house.draw = 1; drawAt(p); house.render(); } } };
+ui(); requestAnimationFrame(frame); { const why = weak(); if (why) light(why); else full().catch(e => { console.warn(e); light('3D would not start'); }); }
 
 /* ---------- photos: all load straight away, and any that fails is asked for again ---------- */
 document.querySelectorAll('img').forEach(i => {

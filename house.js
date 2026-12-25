@@ -700,8 +700,14 @@ function create(canvas, opts = {}) {
     quadM.opacity = 1 - ramp(p, .3, .75); LU.uO.value = 1 - ramp(p, 1.35, 1.95); LU.uG.value = ramp(p, .3, .8);
   }
   function render() { R.clear(); if (quadM.opacity < 1) finish(); if (quadM.opacity > 0) R.render(quadS, quadC); if (LU.uO.value > 0) { LU.uT.value = draw; R.render(lineS, cam); } }
+  // draws the scene a few times out of sight: it gets every material ready, so the first scroll doesn't stutter, and tells how long one picture takes on this device
+  function measure() {
+    const p0 = cur, s0 = spin, gl = R.getContext(), px = new Uint8Array(4), one = p => { set(p, 0); finish(); R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    for (const p of [2.9, 5.6, 9]) one(p); const t = performance.now(); for (const p of [3.2, 4.6, 6.4, 8.6]) one(p); const ms = (performance.now() - t) / 4; set(p0, s0); render(); return ms;
+  }
+  function dispose() { R.dispose(); R.forceContextLoss(); }
   resize(); logoReady.then(() => { drawDesk(); });
-  return { set, resize, render, ready: logoReady, lighter() { if (sharp < .65) return; sharp *= .8; resize(); }, get sharp() { return sharp; }, get p() { return cur; }, set draw(v) { draw = v; }, get draw() { return draw; }, info: () => ({ tris: R.info.render.triangles, lines: E.length }) };
+  return { set, resize, render, measure, dispose, ready: logoReady, lighter() { if (sharp < .65) return; sharp *= .8; resize(); }, get sharp() { return sharp; }, get p() { return cur; }, set draw(v) { draw = v; }, get draw() { return draw; }, info: () => ({ tris: R.info.render.triangles, lines: E.length }) };
 }
 window.House = { create };
 })();
