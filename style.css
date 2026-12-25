@@ -11,11 +11,13 @@ p{margin:0 0 1em;max-width:62ch;text-wrap:pretty}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .band{padding:clamp(64px,8.5vw,128px) max(5vw,20px)}
 .band>*{max-width:1280px;margin-inline:auto}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:var(--gold);color:var(--goldink);font:650 16px/1 var(--sans);text-decoration:none;border:0;border-radius:5px;cursor:pointer;box-shadow:0 10px 16px -2px #0a123066;--e:.26s cubic-bezier(.22,1,.36,1);transition:background var(--e),color var(--e),box-shadow var(--e),transform var(--e);-webkit-tap-highlight-color:transparent;user-select:none}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:var(--gold);color:var(--goldink);font:650 16px/1 var(--sans);text-decoration:none;border:0;border-radius:5px;cursor:pointer;box-shadow:0 10px 16px -2px #0a123066,inset 0 0 0 #6a450000;--e:.26s cubic-bezier(.22,1,.36,1);transition:background var(--e),color var(--e),box-shadow var(--e),transform var(--e);-webkit-tap-highlight-color:transparent;user-select:none}
 /* same as the FLOWE button: the shadow goes and the colours soften, and a click sinks it */
-.btn:active,.btn.down{background:#ecc05c;color:#45426e;box-shadow:0 0 0 #0a123000;transform:translateY(3px) scale(.95)}
 #qa button,#burger,#how button,#dots button{-webkit-tap-highlight-color:transparent;transition:scale .22s cubic-bezier(.3,1.6,.5,1)}#qa button:active,#qa button.down{scale:.985}#burger.down,#burger:active,#how button.down,#how button:active,#dots button.down,#dots button:active{scale:.9}
-@media(hover:hover){.btn:hover{background:#ecc05c;color:#45426e;box-shadow:0 0 0 #0a123000}}
+:where(.cap,#contact) .btn{box-shadow:0 10px 18px -2px #000000a6,inset 0 0 0 #6a450000}:where(header) .btn{box-shadow:0 4px 9px -2px #00000099,inset 0 0 0 #6a450000}
+@media(hover:hover){.btn:hover{background:#ecc05c;color:#45426e;box-shadow:0 0 0 #0a123000,inset 0 0 0 #6a450000}}
+/* pressed: sinks into the page; the shade is inside the button so it shows on dark and light backgrounds alike */
+.btn:active,.btn.down{background:#dba63a;color:#14133d;box-shadow:0 0 0 #0a123000,inset 0 4px 10px #6a4500a6;transform:translateY(4px) scale(.93);transition-duration:.09s}
 #menu{display:flex;gap:clamp(14px,2.4vw,34px)}#burger{display:none;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;background:none;cursor:pointer}#burger i{width:24px;height:12px;border:solid #fff;border-width:3px 0;transition:height .2s}#burger[aria-expanded=true] i{height:3px;border-bottom:0}
 .cap .avail,.cap .step{display:flex;align-items:center;gap:14px;margin:0 0 14px;font-size:16px;font-weight:600}.cap .step{color:#ffd257}
 .avail::before{content:"";width:12px;height:12px;margin-left:4px;border-radius:50%;background:radial-gradient(#fffbe6 15%,#ffdc5c 55%,#ffc21f);animation:shine 1.9s ease-in-out infinite}
@@ -90,7 +92,7 @@ input,textarea{width:100%;font:400 17px/1.4 var(--sans);padding:14px;background:
 footer{background:#0b0a29;color:#fff;padding-block:52px 40px!important;display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between}
 footer>*{margin:0!important}footer img{width:230px;height:auto}footer nav{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}footer h3{width:100%}footer nav a{padding:10px 0}
 @media(max-width:1000px){#how{display:none}}
-@media(max-width:900px){#ventilation .pic{order:-1}.cert .pic img{aspect-ratio:1/1;object-position:50% 100%}#svc{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}.head{display:block}.head p{margin-top:16px}}
+@media(max-width:900px){#ventilation .pic{order:-1}.cert .pic img{aspect-ratio:1/1;object-position:50% 25%}#svc{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}.head{display:block}.head p{margin-top:16px}}
 @media(max-width:780px){#menu{position:absolute;inset:100% 0 auto;visibility:hidden;opacity:0;transform:translateY(-10px);z-index:-1;transition:opacity .3s,transform .35s,visibility 0s .35s;flex-direction:column;gap:0;background:var(--deep);padding:6px 20px 18px}#menu.open{visibility:visible;opacity:1;transform:none;transition:opacity .3s,transform .35s}#menu a{font-size:20px;padding:14px 0!important;border-top:1px solid #ffffff2e}#burger{display:grid}header:has(#menu.open){background:var(--deep)}}
 @media(max-width:620px){#svc,.three{grid-template-columns:minmax(0,1fr)}.brand{font-size:17px}.brand img{width:56px}header .btn{padding:0 16px}#dots span{display:none}#dots{right:4px}
  .cap{bottom:56px}.cap h1{font-size:clamp(25px,7.7vw,37px)}.cap p{font-size:16px}#hint{display:none}.scrim{background:linear-gradient(#070e2b00 45%,#070e2bd9 82%)}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:14px}}
