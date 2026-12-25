@@ -143,7 +143,7 @@ if (!calm) {
 }
 /* ---------- buttons go down when pressed, long enough to see even on a quick tap ---------- */
 document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('button,.btn'); if (!b) return; const t = e.timeStamp; b.classList.add('down');
+  const b = e.target.closest('button,.btn,#menu a'); if (!b) return; const t = e.timeStamp; b.classList.add('down');
   const up = u => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('down'), Math.max(0, 170 - (u.timeStamp - t))); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
